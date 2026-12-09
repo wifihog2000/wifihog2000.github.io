@@ -1,1 +1,215 @@
-yo
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YO — One Word. One Billion Dollars. (Eventually.)</title>
+<meta name="description" content="YO is the shortest product in the world with the longest fundraising deck. One word, one vision, one very optimistic valuation. Track our live path to a $1,000,000,000 valuation — or play the Road to a Billion simulator yourself.">
+<meta name="theme-color" content="#0b0b10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237c5cff'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-size='34' font-weight='900' fill='white' text-anchor='middle'%3EYO%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav">
+  <div class="nav-inner">
+    <button class="logo" id="logoBtn" aria-label="YO — home. Beep." title="Beep.">
+      <span class="logo-badge">YO</span><span>YO<span style="color:var(--accent-2)">.</span></span>
+    </button>
+    <nav aria-label="Primary">
+      <ul class="nav-links">
+        <li><a href="#product">Product</a></li>
+        <li><a href="#road-to-a-billion">Road to $1B</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <button class="icon-btn" id="themeToggle" aria-label="Toggle color theme" title="Toggle theme">🌙</button>
+    <a class="btn btn-primary btn-small" href="#invest">Invest YO</a>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="product">
+  <div class="container hero-inner">
+    <div class="pill"><span class="dot"></span> $1B mission in progress — ETA: vibes</div>
+    <h1>YO.</h1>
+    <p class="lede">One word. One keystroke. One valuation that has absolutely no business being this high. Welcome to the shortest product with the longest deck.</p>
+
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="#invest">Get on the cap table →</a>
+      <a class="btn btn-ghost" href="#road-to-a-billion">Play: Road to $1B</a>
+    </div>
+
+    <!-- Live valuation ticker -->
+    <div class="ticker" id="tickerWidget" aria-label="Live fictional valuation ticker">
+      <div class="ticker-top">
+        <span class="ticker-label">YO — Live Paper Valuation</span>
+        <span class="live">LIVE</span>
+      </div>
+      <div class="ticker-value mono" id="tickerValue">$847,213,355</div>
+      <div class="ticker-sub">
+        <span>Delta today: <strong id="tickerDelta">+$0</strong></span>
+        <span>Days to $1B at this growth rate: <strong>∞</strong></span>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Progress toward a billion" aria-valuemin="0" aria-valuemax="1000000000" aria-valuenow="847213355"><div id="tickerProgress"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BACKERS MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marqueeTrack">
+    <span>Y⁰ VENTURES</span><span>HOLLOW POINT CAPITAL</span><span>ENTROPY &amp; CO</span><span>THE OMNIBUS FUND</span><span>AUNT GLENNIS</span><span>PRECURSOR TO NOTHING</span><span>SLOTH CAPITAL</span><span>420-EVERYTHING LP</span>
+  </div>
+</div>
+
+<!-- ============ METRICS ============ -->
+<section aria-label="Key metrics">
+  <div class="container">
+    <div class="kicker">By the numbers</div>
+    <h2>Numbers that speak<br>for themselves. Loudly.</h2>
+    <div class="metrics" style="margin-top:28px">
+      <div class="card"><div class="big" data-count="1" data-suffix=" word">0</div><div class="lbl">of total product surface area. No more. No less.</div></div>
+      <div class="card"><div class="big"><span data-count="4.2" data-decimals="1" data-prefix="$">$0</span>M</div><div class="lbl">seed raised in 2016. Deployed toward “pizza &amp; pivot”.</div></div>
+      <div class="card"><div class="big"><span data-count="0">0</span> ms</div><div class="lbl">latency. It takes <em>negative</em> time to read “YO”.</div></div>
+      <div class="card"><div class="big"><span data-count="847">0</span>%</div><div class="lbl">net revenue retention, assuming revenue exists.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ROAD TO A BILLION (GAME) ============ -->
+<section id="road-to-a-billion" style="padding-top:0">
+  <div class="container">
+    <div class="kicker">The simulator</div>
+    <h2>Road to $1B —<br>yes, <em>you</em> can run YO.</h2>
+    <p class="muted" style="max-width:620px;margin-bottom:24px">You are the new CEO of YO, currently valued at a very serious <strong>$180M</strong>. Grow the company to a billion before the money runs out — or before the board loses patience. Quarterly decisions, real consequences, zero MBA required.</p>
+
+    <div class="sim" role="application" aria-label="Road to a Billion company simulator">
+      <div class="sim-head">
+        <strong style="font-size:1.1rem">🏢 Quarter <span id="simQuarter">1</span> of 32 · <span id="simYear">Year 1</span></strong>
+        <button class="btn btn-ghost btn-small" id="simRestart">↺ Restart</button>
+      </div>
+
+      <div class="sim-thermo" role="progressbar" aria-label="Progress to a $1B valuation" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="180"><div id="simThermo"></div></div>
+
+      <div class="sim-grid">
+        <div>
+          <div class="sim-stats">
+            <div class="stat"><div class="k">Valuation</div><div class="v" id="statValuation">$180.0M</div></div>
+            <div class="stat"><div class="k">Cash</div><div class="v" id="statCash">$25.0M</div></div>
+            <div class="stat"><div class="k">Growth / Qtr</div><div class="v" id="statGrowth">+3.0%</div></div>
+            <div class="stat"><div class="k">Burn / Qtr</div><div class="v" id="statBurn">$6.0M</div></div>
+            <div class="stat"><div class="k">Revenue / Qtr</div><div class="v" id="statRevenue">$2.0M</div></div>
+            <div class="stat"><div class="k">Runway</div><div class="v" id="statRunway">4 qtrs</div></div>
+          </div>
+
+          <div class="sim-actions" id="simActions" aria-label="Quarterly decisions"></div>
+        </div>
+
+        <div>
+          <div class="ticker-label" style="margin-bottom:8px">Boardroom feed</div>
+          <div class="sim-log" id="simLog" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAP TABLE ============ -->
+<section style="padding-top:0">
+  <div class="container">
+    <div class="kicker">Cap table</div>
+    <h2>Who owns the word.</h2>
+    <div class="card" style="margin-top:24px">
+      <div class="cap-chart" id="capChart"></div>
+      <p class="muted" style="margin:16px 0 0;font-size:.8rem">Fully diluted, including an advisor who once described the word “yo” as “a vibe with distribution”.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section id="pricing" style="padding-top:0">
+  <div class="container">
+    <div class="kicker">Pricing</div>
+    <h2>Less than $1B. Today.</h2>
+    <div class="pricing" style="margin-top:30px">
+      <div class="card price-card">
+        <div class="kicker" style="margin:0;color:var(--muted)">Lurker</div>
+        <div class="price">$0<small> forever</small></div>
+        <ul>
+          <li>Read “YO” unlimited times</li>
+          <li>Feel something at no cost</li>
+          <li>Quarterly shareholder letter (vibes only)</li>
+        </ul>
+        <a class="btn btn-ghost" href="#invest">Start lurking</a>
+      </div>
+
+      <div class="card price-card featured">
+        <span class="badge">Most Believed In</span>
+        <div class="kicker" style="margin:0">Believer</div>
+        <div class="price">$9<small> / month</small></div>
+        <ul>
+          <li>Say “YO” with priority routing</li>
+          <li>1 (one) premium yo per quarter</li>
+          <li>Name on the virtual wall of believers</li>
+          <li>Dilution-resistant enthusiasm</li>
+        </ul>
+        <a class="btn btn-primary" href="#invest">Become a Believer</a>
+      </div>
+
+      <div class="card price-card">
+        <div class="kicker" style="margin:0;color:var(--muted)">Patron of the Word</div>
+        <div class="price">$1<small> billion</small></div>
+        <ul>
+          <li>Everything in Believer, literally</li>
+          <li>Acqui-“yo” rights to the whole company</li>
+          <li>We will definitely answer the email</li>
+        </ul>
+        <a class="btn btn-green" data-billion aria-label="Attempt to pay one billion dollars">Pay $1B now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="padding-top:0">
+  <div class="container">
+    <div class="kicker">Questions</div>
+    <h2 style="text-align:center">Frequently asked yo’s</h2>
+    <div class="faq" style="margin-top:28px" id="faqList"></div>
+  </div>
+</section>
+
+<!-- ============ INVESTOR SIGNUP / NEWSLETTER ============ -->
+<section id="invest" style="padding-top:0">
+  <div class="container">
+    <div class="card newsletter">
+      <div class="kicker">Investor relations</div>
+      <h2>The waitlist is the cap table.</h2>
+      <p class="muted">Drop your email and we will absolutely definitely, per our lawyer’s advice, not guarantee you anything whatsoever.</p>
+      <form class="news-form" id="newsletterForm" novalidate>
+        <input type="email" id="emailInput" name="email" placeholder="you@fund.example" required aria-label="Email address" autocomplete="email">
+        <button type="submit" class="btn btn-primary">Join waitlist</button>
+      </form>
+      <p class="muted" id="waitlistCount" style="margin-top:16px;font-size:.85rem"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container foot">
+    <span><strong>YO Inc.</strong> — the word, incorporated. © <span id="year"></span>. All rights preserved (mostly by the lawyers).</span>
+    <span class="mono">This is satire. Any resemblance to a real unicorn is purely aspirational. Not investment advice. Obviously.</span>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/simulator.js" defer></script>
+</body>
+</html>
