@@ -1,1 +1,1996 @@
-yo
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WIFIHOG2000 — $2,000,000,000 Reserve Note</title>
+<meta name="description" content="Official $2,000,000,000 commemorative reserve note commissioned by WIFIHOG2000.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;700;900&family=JetBrains+Mono:wght@500;700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --vault-bg: #050a07;
+    --vault-glow: #0f2618;
+    --gold: #d4af5a;
+    --gold-bright: #f7e2a0;
+    --gold-dim: #7c632c;
+    --ink: #13221a;
+    --ink-green: #143d28;
+    --ink-serial: #166b3c;
+    --paper-1: #ebe7d5;
+    --paper-2: #dce3d1;
+    --paper-3: #e7dec7;
+    --mx: 50%;
+    --my: 50%;
+    --bmx: 50%;
+    --bmy: 50%;
+    --tilt-x: 0deg;
+    --tilt-y: 0deg;
+    --shift: 0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100%;
+    background: var(--vault-bg);
+    color: #dfe6df;
+    font-family: 'Cinzel', Georgia, serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse 80% 55% at 50% 18%, rgba(25, 68, 43, 0.55), transparent 70%),
+      radial-gradient(ellipse 60% 45% at 50% 95%, rgba(168, 132, 54, 0.14), transparent 70%),
+      linear-gradient(180deg, #060d09 0%, #030604 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(18px, 3vh, 36px) clamp(12px, 3vw, 32px) 48px;
+    gap: clamp(18px, 2.8vh, 28px);
+    transition: background 0.6s ease;
+  }
+
+  body.uv-mode {
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 35%, rgba(44, 10, 92, 0.65), transparent 75%),
+      linear-gradient(180deg, #07020f 0%, #020005 100%);
+  }
+
+  /* Falling money canvas */
+  #rainCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+  }
+
+  /* Subtle museum velvet grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: radial-gradient(#ffffff 0.75px, transparent 0.75px);
+    background-size: 24px 24px;
+    z-index: 0;
+  }
+
+  /* ---------- HEADER PLAQUE ---------- */
+  header.plaque {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(9px, 1.1vw, 11px);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+
+  .plaque h1 {
+    font-family: 'Cinzel Decorative', 'Cinzel', serif;
+    font-size: clamp(18px, 2.6vw, 30px);
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    background: linear-gradient(180deg, #fff4cf 0%, #d8b25a 55%, #8f6c27 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 6px 28px rgba(212, 175, 90, 0.25);
+  }
+
+  .plaque-sub {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(10px, 1.1vw, 12px);
+    color: #93a89a;
+    letter-spacing: 0.12em;
+  }
+
+  .plaque-sub .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #36d97e;
+    box-shadow: 0 0 10px #36d97e;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* ---------- 3D BILL STAGE ---------- */
+  .stage {
+    position: relative;
+    z-index: 10;
+    width: min(1120px, 95vw);
+    aspect-ratio: 2.32 / 1;
+    perspective: 2200px;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .bill-tilt {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+    transition: transform 0.12s cubic-bezier(0.2, 0.6, 0.3, 1);
+    will-change: transform;
+  }
+
+  .bill-flipper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .bill-flipper.flipped {
+    transform: rotateY(180deg);
+  }
+
+  /* ---------- SHARED BILL FACE ---------- */
+  .bill-face {
+    position: absolute;
+    inset: 0;
+    container-type: inline-size;
+    border-radius: 1.1cqw;
+    overflow: hidden;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background:
+      radial-gradient(ellipse 46% 70% at 50% 50%, rgba(255, 252, 240, 0.8), transparent 72%),
+      radial-gradient(ellipse 35% 65% at 18% 50%, rgba(214, 184, 134, 0.24), transparent 70%),
+      radial-gradient(ellipse 35% 65% at 82% 50%, rgba(164, 198, 172, 0.32), transparent 70%),
+      linear-gradient(125deg, var(--paper-1) 0%, var(--paper-2) 48%, var(--paper-3) 100%);
+    box-shadow:
+      0 32px 80px rgba(0, 0, 0, 0.85),
+      0 8px 24px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.55),
+      inset 0 0 3.2cqw rgba(22, 42, 30, 0.26);
+    color: var(--ink);
+  }
+
+  .bill-face.back {
+    transform: rotateY(180deg);
+    background:
+      radial-gradient(ellipse 52% 72% at 50% 50%, rgba(242, 246, 234, 0.85), transparent 75%),
+      linear-gradient(135deg, #dde5d2 0%, #e9ead8 50%, #d4dfd0 100%);
+  }
+
+  /* UV darkening on paper */
+  body.uv-mode .bill-face {
+    filter: brightness(0.42) contrast(1.18) saturate(0.65) hue-rotate(-14deg);
+    box-shadow:
+      0 32px 90px rgba(70, 0, 150, 0.55),
+      0 0 0 1px rgba(155, 90, 255, 0.3);
+  }
+
+  /* Procedural guilloché canvas */
+  .guilloche-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Cotton-linen paper texture overlay */
+  .paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 18;
+    opacity: 0.28;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  /* Specular light sheen following cursor */
+  .glare {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+    opacity: 0.42;
+    mix-blend-mode: soft-light;
+    background: radial-gradient(
+      circle at var(--mx) var(--my),
+      rgba(255, 250, 224, 0.95) 0%,
+      rgba(255, 255, 255, 0.25) 26%,
+      transparent 60%
+    );
+  }
+
+  .bill-face.back .glare {
+    background: radial-gradient(
+      circle at var(--bmx) var(--bmy),
+      rgba(255, 250, 224, 0.95) 0%,
+      rgba(255, 255, 255, 0.25) 26%,
+      transparent 60%
+    );
+  }
+
+  body.uv-mode .glare {
+    opacity: 0.55;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      circle 26cqw at var(--mx) var(--my),
+      rgba(150, 75, 255, 0.55) 0%,
+      rgba(80, 20, 180, 0.18) 45%,
+      transparent 75%
+    );
+  }
+
+  body.uv-mode .bill-face.back .glare {
+    background: radial-gradient(
+      circle 26cqw at var(--bmx) var(--bmy),
+      rgba(150, 75, 255, 0.55) 0%,
+      rgba(80, 20, 180, 0.18) 45%,
+      transparent 75%
+    );
+  }
+
+  /* ---------- 3D WOVEN SECURITY RIBBON ---------- */
+  .security-ribbon {
+    position: absolute;
+    top: 3.8%;
+    bottom: 3.8%;
+    left: 63.6%;
+    width: 3.1cqw;
+    z-index: 6;
+    pointer-events: none;
+    overflow: hidden;
+    border-left: 0.08cqw solid rgba(18, 45, 72, 0.5);
+    border-right: 0.08cqw solid rgba(18, 45, 72, 0.5);
+    background:
+      linear-gradient(
+        180deg,
+        #1a3e63 0%, #2a638f 16%, #7cc4e8 28%, #214e78 44%,
+        #173554 58%, #6cb9de 75%, #235782 88%, #16324f 100%
+      );
+    box-shadow: inset 0 0 0.7cqw rgba(0, 0, 0, 0.45);
+    /* Woven into paper slits */
+    mask-image: repeating-linear-gradient(
+      180deg,
+      #000 0%, #000 11.5%,
+      rgba(0,0,0,0.22) 11.5%, rgba(0,0,0,0.22) 16.5%
+    );
+    -webkit-mask-image: repeating-linear-gradient(
+      180deg,
+      #000 0%, #000 11.5%,
+      rgba(0,0,0,0.22) 11.5%, rgba(0,0,0,0.22) 16.5%
+    );
+  }
+
+  .ribbon-track {
+    position: absolute;
+    inset: -30% 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    transform: translateY(calc(var(--shift) * 1.4cqw));
+    transition: transform 0.1s linear;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.15cqw;
+    color: rgba(215, 245, 255, 0.85);
+    text-shadow: 0 0 0.35cqw rgba(120, 225, 255, 0.85);
+  }
+
+  /* Subtle holographic watermark foil on right */
+  .holo-watermark {
+    position: absolute;
+    right: 17.5%;
+    top: 31%;
+    width: 11cqw;
+    height: 14cqw;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.16;
+    display: grid;
+    place-items: center;
+    mix-blend-mode: multiply;
+  }
+
+  /* ---------- ENGRAVED INNER CONTENT ---------- */
+  .note-inner {
+    position: relative;
+    z-index: 8;
+    width: 100%;
+    height: 100%;
+    padding: 3.1% 3.3%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  /* Microprint strip */
+  .micro-border {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.46cqw;
+    letter-spacing: 0.24em;
+    color: rgba(19, 44, 30, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: center;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .micro-border.top { top: 4.35%; }
+  .micro-border.bottom { bottom: 4.35%; }
+
+  /* Corner Denominations */
+  .corner-num {
+    position: absolute;
+    z-index: 12;
+    font-family: 'Cinzel', Georgia, serif;
+    font-weight: 900;
+    font-size: 3.85cqw;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+    color: var(--ink-green);
+    text-shadow:
+      0.13cqw 0.13cqw 0 #f4f1e2,
+      0.22cqw 0.22cqw 0 rgba(14, 35, 23, 0.75);
+  }
+  .corner-num small {
+    font-size: 0.56em;
+    vertical-align: top;
+    margin-right: 0.04em;
+  }
+  .corner-num.tl { top: 5.5%; left: 3.8%; }
+  .corner-num.tr { top: 5.5%; right: 3.8%; }
+  .corner-num.bl { bottom: 5.4%; left: 3.8%; }
+  .corner-num.br {
+    bottom: 5.4%;
+    right: 3.8%;
+    /* OVI Color-Shifting Metallic Ink! */
+    background: linear-gradient(
+      calc(115deg + var(--shift) * 55deg),
+      #8b601b 0%,
+      #f2d57e 26%,
+      #b5862e 45%,
+      #1d7849 70%,
+      #59c487 86%,
+      #9c7126 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0.12cqw 0.14cqw 0 rgba(15, 34, 23, 0.65));
+    text-shadow: none;
+  }
+
+  /* ---------- FRONT LAYOUT ---------- */
+  .front-top-banner {
+    text-align: center;
+    padding-top: 1.5%;
+    position: relative;
+    z-index: 10;
+  }
+
+  .front-top-banner .reserve-label {
+    font-family: 'Cinzel', serif;
+    font-size: 1.02cqw;
+    font-weight: 700;
+    letter-spacing: 0.42em;
+    color: var(--ink-green);
+    margin-bottom: 0.25cqw;
+  }
+
+  .front-top-banner .title-main {
+    font-family: 'Cinzel Decorative', 'Cinzel', serif;
+    font-size: 2.85cqw;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--ink);
+    line-height: 1;
+    text-shadow:
+      0.08cqw 0.08cqw 0 rgba(255, 252, 236, 0.9),
+      0.16cqw 0.16cqw 0 rgba(19, 34, 26, 0.35);
+  }
+
+  .front-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 31% 38% 31%;
+    align-items: center;
+    padding: 0 3.2%;
+    position: relative;
+  }
+
+  /* Left column: Federal WiFi Reserve Seal + Serial + Legal Tender */
+  .front-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 82%;
+    padding-right: 4%;
+  }
+
+  .legal-clause {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 0.72cqw;
+    font-weight: 700;
+    line-height: 1.38;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-top: 0.08cqw solid rgba(19, 34, 26, 0.45);
+    border-bottom: 0.08cqw solid rgba(19, 34, 26, 0.45);
+    padding: 0.55cqw 0;
+  }
+
+  .serial-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 1.52cqw;
+    letter-spacing: 0.11em;
+    color: var(--ink-serial);
+    text-shadow: 0.06cqw 0.06cqw 0 rgba(255, 255, 255, 0.55);
+    white-space: nowrap;
+  }
+
+  .seal-row {
+    display: flex;
+    align-items: center;
+    gap: 1cqw;
+  }
+
+  .fed-seal {
+    width: 7.4cqw;
+    height: 7.4cqw;
+    flex-shrink: 0;
+  }
+
+  .district-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25cqw;
+  }
+
+  .district-letter {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 2.35cqw;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .district-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65cqw;
+    letter-spacing: 0.09em;
+    color: var(--ink-green);
+    line-height: 1.35;
+  }
+
+  .signature-block {
+    margin-top: auto;
+  }
+
+  .sig-script {
+    font-family: 'Pinyon Script', 'Brush Script MT', cursive;
+    font-size: 2.25cqw;
+    line-height: 0.85;
+    color: #132836;
+    transform: rotate(-3deg);
+    display: inline-block;
+    padding-bottom: 0.15cqw;
+  }
+
+  .sig-line {
+    border-top: 0.08cqw solid var(--ink);
+    padding-top: 0.25cqw;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6cqw;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  /* Center column: Engraved Oval Portrait of WIFIHOG2000 */
+  .front-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    height: 100%;
+  }
+
+  .portrait-frame {
+    position: relative;
+    width: 24.5cqw;
+    height: 28.5cqw;
+    display: grid;
+    place-items: center;
+  }
+
+  .portrait-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0.4cqw 0.7cqw rgba(14, 30, 20, 0.28));
+  }
+
+  .portrait-ribbon {
+    position: absolute;
+    bottom: 0.5cqw;
+    background: linear-gradient(180deg, #f1eddc 0%, #d8d9c4 100%);
+    border: 0.15cqw solid var(--ink);
+    outline: 0.08cqw solid var(--ink);
+    outline-offset: -0.25cqw;
+    padding: 0.35cqw 1.8cqw;
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 1.02cqw;
+    letter-spacing: 0.24em;
+    color: var(--ink);
+    box-shadow: 0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.25);
+  }
+
+  /* Right column: Quill & Treasury Seal, Gold Denomination, Serial */
+  .front-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    text-align: right;
+    height: 82%;
+    padding-left: 8%;
+  }
+
+  .treasury-cluster {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.9cqw;
+    width: 100%;
+  }
+
+  .treasury-seal {
+    width: 7.4cqw;
+    height: 7.4cqw;
+    flex-shrink: 0;
+  }
+
+  .gold-ink-value {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 2.1cqw;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+    background: linear-gradient(
+      calc(110deg + var(--shift) * 60deg),
+      #7c5617 0%,
+      #f2d57e 30%,
+      #c49539 50%,
+      #1b7346 76%,
+      #9a7023 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0.08cqw 0.1cqw 0 rgba(14, 34, 22, 0.45));
+  }
+
+  .series-tag {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: 0.82cqw;
+    font-weight: 600;
+    color: var(--ink-green);
+    letter-spacing: 0.06em;
+  }
+
+  /* Bottom Banner */
+  .front-bottom-banner {
+    text-align: center;
+    padding-bottom: 1.4%;
+    position: relative;
+    z-index: 10;
+  }
+
+  .front-bottom-banner .amount-words {
+    font-family: 'Cinzel', serif;
+    font-size: 2.15cqw;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: var(--ink);
+    text-shadow:
+      0.08cqw 0.08cqw 0 #f4f1e2,
+      0.16cqw 0.16cqw 0 rgba(19, 34, 26, 0.35);
+  }
+
+  /* ---------- BACK FACE LAYOUT ---------- */
+  .back-inner {
+    position: relative;
+    z-index: 8;
+    width: 100%;
+    height: 100%;
+    padding: 3.1% 3.3%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .back-top {
+    text-align: center;
+    padding-top: 1.6%;
+  }
+
+  .back-top .motto-small {
+    font-family: 'Cinzel', serif;
+    font-size: 0.92cqw;
+    font-weight: 700;
+    letter-spacing: 0.38em;
+    color: var(--ink-green);
+  }
+
+  .back-top .back-title {
+    font-family: 'Cinzel Decorative', 'Cinzel', serif;
+    font-size: 2.55cqw;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    color: var(--ink-green);
+    text-shadow: 0.09cqw 0.09cqw 0 #f4f1e2;
+  }
+
+  .back-center-grid {
+    width: 90%;
+    flex: 1;
+    display: grid;
+    grid-template-columns: 18% 64% 18%;
+    align-items: center;
+    gap: 1.5%;
+  }
+
+  .back-side-plaque {
+    border: 0.14cqw double var(--ink-green);
+    background: rgba(242, 245, 232, 0.65);
+    padding: 1.1cqw 0.8cqw;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45cqw;
+  }
+
+  .back-side-plaque .big-2b {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 2.55cqw;
+    line-height: 1;
+    color: var(--ink-green);
+  }
+
+  .back-side-plaque .plaque-caption {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.58cqw;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    line-height: 1.4;
+  }
+
+  .monument-frame {
+    width: 100%;
+    height: 24.5cqw;
+    border: 0.22cqw solid var(--ink-green);
+    outline: 0.08cqw solid var(--ink-green);
+    outline-offset: -0.45cqw;
+    background:
+      linear-gradient(180deg, rgba(226, 236, 220, 0.85) 0%, rgba(245, 246, 235, 0.92) 70%, rgba(206, 222, 198, 0.88) 100%);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    box-shadow: inset 0 0 1.8cqw rgba(18, 52, 33, 0.25);
+  }
+
+  .monument-caption {
+    position: absolute;
+    bottom: 0.6cqw;
+    background: #eef2e4;
+    border: 0.09cqw solid var(--ink-green);
+    padding: 0.18cqw 1.2cqw;
+    font-family: 'Cinzel', serif;
+    font-size: 0.72cqw;
+    font-weight: 700;
+    letter-spacing: 0.24em;
+    color: var(--ink-green);
+  }
+
+  .back-bottom {
+    text-align: center;
+    padding-bottom: 1.5%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2cqw;
+  }
+
+  .in-god-motto {
+    font-family: 'Cinzel', serif;
+    font-size: 1.05cqw;
+    font-weight: 700;
+    letter-spacing: 0.34em;
+    color: var(--ink-green);
+  }
+
+  .back-amount {
+    font-family: 'Cinzel', serif;
+    font-size: 2.05cqw;
+    font-weight: 900;
+    letter-spacing: 0.22em;
+    color: var(--ink-green);
+    text-shadow: 0.08cqw 0.08cqw 0 #f4f1e2;
+  }
+
+  /* ---------- UV BLACKLIGHT HIDDEN LAYER ---------- */
+  .uv-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    -webkit-mask-image: radial-gradient(circle 22cqw at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.8) 45%, transparent 82%);
+    mask-image: radial-gradient(circle 22cqw at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.8) 45%, transparent 82%);
+  }
+
+  .bill-face.back .uv-layer {
+    -webkit-mask-image: radial-gradient(circle 22cqw at var(--bmx) var(--bmy), #000 0%, rgba(0,0,0,0.8) 45%, transparent 82%);
+    mask-image: radial-gradient(circle 22cqw at var(--bmx) var(--bmy), #000 0%, rgba(0,0,0,0.8) 45%, transparent 82%);
+  }
+
+  body.uv-mode .uv-layer {
+    opacity: 1;
+  }
+
+  .uv-thread {
+    position: absolute;
+    top: 3.5%;
+    bottom: 3.5%;
+    left: 27.5%;
+    width: 0.8cqw;
+    background: linear-gradient(180deg, #ff33cc, #ff66dd, #ff33cc);
+    box-shadow: 0 0 1.8cqw #ff33cc, 0 0 0.6cqw #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .uv-thread span {
+    writing-mode: vertical-rl;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55cqw;
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    color: #140014;
+    white-space: nowrap;
+  }
+
+  .uv-stamp {
+    position: absolute;
+    right: 11%;
+    top: 23%;
+    border: 0.25cqw solid #3dffb0;
+    border-radius: 0.7cqw;
+    padding: 0.9cqw 1.5cqw;
+    transform: rotate(-11deg);
+    color: #3dffb0;
+    text-shadow: 0 0 1cqw #3dffb0;
+    box-shadow: 0 0 1.8cqw rgba(61, 255, 176, 0.7), inset 0 0 1cqw rgba(61, 255, 176, 0.35);
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .uv-stamp strong {
+    display: block;
+    font-size: 1.65cqw;
+    letter-spacing: 0.16em;
+  }
+
+  .uv-stamp span {
+    font-size: 0.72cqw;
+    letter-spacing: 0.22em;
+  }
+
+  .uv-halo {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 28cqw;
+    height: 31cqw;
+    border-radius: 50%;
+    border: 0.2cqw dashed #42e8ff;
+    box-shadow: 0 0 2.5cqw rgba(66, 232, 255, 0.75), inset 0 0 2.5cqw rgba(66, 232, 255, 0.35);
+  }
+
+  .uv-serial-glow {
+    position: absolute;
+    left: 6.2%;
+    bottom: 24%;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.52cqw;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    color: #a8ff3e;
+    text-shadow: 0 0 1.2cqw #a8ff3e, 0 0 0.3cqw #fff;
+  }
+
+  .uv-back-secret {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  .uv-back-badge {
+    border: 0.28cqw double #42e8ff;
+    padding: 1.6cqw 3.2cqw;
+    background: rgba(8, 22, 42, 0.65);
+    color: #42e8ff;
+    text-align: center;
+    box-shadow: 0 0 2.8cqw rgba(66, 232, 255, 0.8);
+    text-shadow: 0 0 1cqw #42e8ff;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .uv-back-badge strong {
+    display: block;
+    font-size: 2.1cqw;
+    letter-spacing: 0.18em;
+  }
+
+  .uv-back-badge span {
+    font-size: 0.85cqw;
+    letter-spacing: 0.22em;
+    color: #ff66e5;
+    text-shadow: 0 0 0.8cqw #ff66e5;
+  }
+
+  /* ---------- CONTROL DOCK ---------- */
+  .controls {
+    position: relative;
+    z-index: 15;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 999px;
+    background: rgba(11, 22, 16, 0.78);
+    border: 1px solid rgba(212, 175, 90, 0.28);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    border: 1px solid rgba(212, 175, 90, 0.35);
+    background: linear-gradient(180deg, rgba(28, 52, 37, 0.85), rgba(13, 27, 19, 0.92));
+    color: #f0e6c8;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 10px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.22s ease;
+  }
+
+  .ctrl-btn:hover {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, rgba(44, 82, 58, 0.95), rgba(18, 40, 27, 0.98));
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(212, 175, 90, 0.22);
+  }
+
+  .ctrl-btn.active {
+    border-color: #9e6dff;
+    background: linear-gradient(180deg, #3c1878, #1f0a42);
+    color: #e6d4ff;
+    box-shadow: 0 0 22px rgba(140, 72, 255, 0.55);
+  }
+
+  .ctrl-btn.gold-cta {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, #dfc06c 0%, #a88232 100%);
+    color: #0b1610;
+  }
+
+  .ctrl-btn.gold-cta:hover {
+    background: linear-gradient(180deg, #f7e3a1 0%, #c89f44 100%);
+    color: #07100b;
+    box-shadow: 0 6px 24px rgba(242, 213, 126, 0.4);
+  }
+
+  /* ---------- VAULT PROVENANCE & AUTHENTICATOR ---------- */
+  .vault-grid {
+    position: relative;
+    z-index: 10;
+    width: min(1120px, 95vw);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .vault-card {
+    background: linear-gradient(180deg, rgba(14, 28, 20, 0.82), rgba(7, 15, 10, 0.92));
+    border: 1px solid rgba(212, 175, 90, 0.22);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+
+  .vault-card .k {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.85;
+  }
+
+  .vault-card .v {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(15px, 1.5vw, 20px);
+    font-weight: 700;
+    color: #f3efe0;
+    letter-spacing: 0.05em;
+  }
+
+  .vault-card .v.mono {
+    font-family: 'JetBrains Mono', monospace;
+    color: #6df0a8;
+  }
+
+  .vault-card .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #82998a;
+    line-height: 1.5;
+  }
+
+  /* Security verification bar */
+  .auth-bar {
+    position: relative;
+    z-index: 10;
+    width: min(1120px, 95vw);
+    padding: 14px 20px;
+    border-radius: 12px;
+    background: rgba(9, 18, 13, 0.78);
+    border: 1px solid rgba(212, 175, 90, 0.2);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+
+  .auth-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .chk {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #6f8577;
+    transition: color 0.3s ease;
+  }
+
+  .chk .box {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    border: 1px solid #45594c;
+    display: grid;
+    place-items: center;
+    font-size: 10px;
+    transition: all 0.3s ease;
+  }
+
+  .chk.done {
+    color: #f2d57e;
+  }
+
+  .chk.done .box {
+    background: #d4af5a;
+    border-color: #f7e2a0;
+    color: #08120c;
+    box-shadow: 0 0 12px rgba(212, 175, 90, 0.6);
+  }
+
+  .auth-status {
+    letter-spacing: 0.16em;
+    color: #8ca394;
+  }
+
+  .auth-status.verified {
+    color: #4ef29c;
+    text-shadow: 0 0 14px rgba(78, 242, 156, 0.55);
+  }
+
+  footer {
+    position: relative;
+    z-index: 10;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    color: #5b7063;
+    text-align: center;
+    line-height: 1.8;
+    margin-top: 4px;
+  }
+
+  @media (max-width: 860px) {
+    .vault-grid { grid-template-columns: repeat(2, 1fr); }
+    .controls { border-radius: 20px; }
+  }
+
+  @media (max-width: 520px) {
+    .vault-grid { grid-template-columns: 1fr; }
+    .ctrl-btn { padding: 8px 13px; font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rainCanvas"></canvas>
+
+<header class="plaque">
+  <div class="eyebrow">THE OFFICIAL RESERVE ARCHIVE • SERIES 2025 • SPECIMEN № 0001</div>
+  <h1>WIFIHOG2000</h1>
+  <div class="plaque-sub">
+    <span class="dot"></span>
+    <span>WIRE SETTLED: $2,000,000,000.00</span>
+    <span>•</span>
+    <span>MOVE CURSOR TO INSPECT SECURITY FOIL</span>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+  <div class="bill-tilt" id="billTilt">
+    <div class="bill-flipper" id="billFlipper">
+
+      <!-- ==================== FRONT OF NOTE ==================== -->
+      <section class="bill-face front" aria-label="Front of Two Billion Dollar WIFIHOG2000 Note">
+        <canvas class="guilloche-canvas" id="frontGuilloche" width="1600" height="690"></canvas>
+
+        <!-- 3D Woven Security Ribbon -->
+        <div class="security-ribbon" aria-hidden="true">
+          <div class="ribbon-track">
+            <span>2B</span><span>◈</span><span>2B</span><span>◈</span>
+            <span>2B</span><span>◈</span><span>2B</span><span>◈</span>
+            <span>2B</span><span>◈</span><span>2B</span><span>◈</span>
+          </div>
+        </div>
+
+        <!-- Subtle Paper Watermark -->
+        <div class="holo-watermark" aria-hidden="true">
+          <svg viewBox="0 0 120 150" width="100%" height="100%">
+            <ellipse cx="60" cy="75" rx="48" ry="62" fill="none" stroke="#183825" stroke-width="2" stroke-dasharray="3 3"/>
+            <path d="M35 88 C35 55, 85 55, 85 88 M45 78 C45 64, 75 64, 75 78" fill="none" stroke="#183825" stroke-width="3"/>
+            <text x="60" y="114" text-anchor="middle" font-family="Cinzel,serif" font-weight="900" font-size="22" fill="#183825">2B</text>
+          </svg>
+        </div>
+
+        <!-- Microprint Security Lines -->
+        <div class="micro-border top">WIFIHOG2000 • TWO BILLION DOLLARS • PAID IN FULL • GITHUB PAGES RESERVE • WIFIHOG2000 • TWO BILLION DOLLARS • PAID IN FULL • GITHUB PAGES RESERVE • WIFIHOG2000 • TWO BILLION DOLLARS •</div>
+        <div class="micro-border bottom">GENUINE SPECIMEN • INTAGLIO ENGRAVED • $2,000,000,000 • WIFIHOG2000 • GENUINE SPECIMEN • INTAGLIO ENGRAVED • $2,000,000,000 • WIFIHOG2000 • GENUINE SPECIMEN • INTAGLIO ENGRAVED •</div>
+
+        <!-- Corner Denominations -->
+        <div class="corner-num tl"><small>$</small>2B</div>
+        <div class="corner-num tr"><small>$</small>2B</div>
+        <div class="corner-num bl"><small>$</small>2B</div>
+        <div class="corner-num br"><small>$</small>2B</div>
+
+        <div class="note-inner">
+          <div class="front-top-banner">
+            <div class="reserve-label">★ FEDERAL BANDWIDTH RESERVE NOTE ★</div>
+            <div class="title-main">THE ESTATE OF WIFIHOG2000</div>
+          </div>
+
+          <div class="front-body">
+            <!-- Left Side -->
+            <div class="front-left">
+              <div class="legal-clause">
+                This note is sovereign tender for all debts, public, private, and one (1) legendary GitHub page.
+              </div>
+
+              <div class="serial-num">WH 2000000000 B</div>
+
+              <div class="seal-row">
+                <!-- Federal Reserve Seal SVG -->
+                <svg class="fed-seal" viewBox="0 0 140 140" aria-hidden="true">
+                  <defs>
+                    <path id="fedRing" d="M70,70 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/>
+                  </defs>
+                  <circle cx="70" cy="70" r="65" fill="none" stroke="#13221a" stroke-width="2.5" stroke-dasharray="3 2.5"/>
+                  <circle cx="70" cy="70" r="59" fill="none" stroke="#13221a" stroke-width="2"/>
+                  <circle cx="70" cy="70" r="38" fill="none" stroke="#13221a" stroke-width="1.8"/>
+                  <circle cx="70" cy="70" r="34" fill="rgba(19,34,26,0.06)"/>
+                  <text font-size="8.6" font-weight="900" fill="#13221a" letter-spacing="1.6" font-family="Cinzel,serif">
+                    <textPath href="#fedRing" startOffset="2%">★ FEDERAL BANDWIDTH RESERVE ★ GITHUB ★</textPath>
+                  </text>
+                  <text x="70" y="84" text-anchor="middle" font-size="44" font-weight="900" fill="#13221a" font-family="Cinzel,serif">W</text>
+                </svg>
+
+                <div class="district-box">
+                  <div class="district-letter">W-2000</div>
+                  <div class="district-meta">
+                    SERIES 2025<br>
+                    PLATE A-01<br>
+                    PAID IN FULL
+                  </div>
+                </div>
+              </div>
+
+              <div class="signature-block">
+                <span class="sig-script">Wifihog MM</span>
+                <div class="sig-line">Sovereign Patron &amp; Payer</div>
+              </div>
+            </div>
+
+            <!-- Center Intaglio Engraved Portrait of WIFIHOG2000 -->
+            <div class="front-center">
+              <div class="portrait-frame">
+                <svg class="portrait-svg" viewBox="0 0 320 380" role="img" aria-label="Intaglio engraved portrait of Crowned WiFi Hog">
+                  <defs>
+                    <clipPath id="ovalClip">
+                      <ellipse cx="160" cy="182" rx="124" ry="154"/>
+                    </clipPath>
+                    <!-- Intaglio line shading pattern -->
+                    <pattern id="engravingLines" width="8" height="4.5" patternUnits="userSpaceOnUse">
+                      <line x1="0" y1="2" x2="8" y2="2" stroke="#183324" stroke-width="0.9" opacity="0.42"/>
+                    </pattern>
+                    <pattern id="crossHatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+                      <line x1="0" y1="0" x2="0" y2="6" stroke="#12241a" stroke-width="0.8" opacity="0.45"/>
+                      <line x1="0" y1="0" x2="6" y2="0" stroke="#12241a" stroke-width="0.7" opacity="0.3"/>
+                    </pattern>
+                    <radialGradient id="portraitGlow" cx="50%" cy="44%" r="55%">
+                      <stop offset="0%" stop-color="#f7f5e8"/>
+                      <stop offset="68%" stop-color="#d8e0cd"/>
+                      <stop offset="100%" stop-color="#9cb39a"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Outer Ornate Engraved Oval -->
+                  <ellipse cx="160" cy="182" rx="140" ry="170" fill="none" stroke="#13221a" stroke-width="2.2"/>
+                  <ellipse cx="160" cy="182" rx="134" ry="164" fill="none" stroke="#13221a" stroke-width="5" stroke-dasharray="2.5 3.5"/>
+                  <ellipse cx="160" cy="182" rx="128" ry="158" fill="#eceade" stroke="#13221a" stroke-width="2"/>
+
+                  <!-- Inside Portrait -->
+                  <g clip-path="url(#ovalClip)">
+                    <rect x="20" y="10" width="280" height="350" fill="url(#portraitGlow)"/>
+                    <rect x="20" y="10" width="280" height="350" fill="url(#engravingLines)"/>
+
+                    <!-- Wi-Fi Signal Halo Rays -->
+                    <g fill="none" stroke="#163b27" stroke-linecap="round">
+                      <path d="M96 108 A82 82 0 0 1 224 108" stroke-width="4.5" opacity="0.55"/>
+                      <path d="M114 124 A60 60 0 0 1 206 124" stroke-width="4.2" opacity="0.7"/>
+                      <path d="M132 140 A38 38 0 0 1 188 140" stroke-width="3.8" opacity="0.85"/>
+                      <!-- Subtle sunburst lines -->
+                      <g stroke-width="1" opacity="0.28">
+                        <line x1="160" y1="165" x2="160" y2="25"/>
+                        <line x1="160" y1="165" x2="80" y2="45"/>
+                        <line x1="160" y1="165" x2="240" y2="45"/>
+                        <line x1="160" y1="165" x2="35" y2="115"/>
+                        <line x1="160" y1="165" x2="285" y2="115"/>
+                      </g>
+                    </g>
+
+                    <!-- Regal Velvet Shoulders / Armored Coat -->
+                    <path d="M46 348 C56 276, 98 258, 160 258 C222 258, 264 276, 274 348 Z" fill="#182e22" stroke="#0d1a13" stroke-width="3"/>
+                    <path d="M62 348 C72 292, 108 274, 160 274 C212 274, 248 292, 258 348 Z" fill="url(#crossHatch)"/>
+                    <!-- Lapels & Sovereign Collar -->
+                    <path d="M110 264 L160 338 L210 264 L194 256 L160 296 L126 256 Z" fill="#e5e3d0" stroke="#13221a" stroke-width="2.5"/>
+                    <path d="M142 292 L160 342 L178 292 L160 306 Z" fill="#153d28" stroke="#0e1f16" stroke-width="2"/>
+                    <!-- Gold Medallion Pin -->
+                    <circle cx="160" cy="316" r="10" fill="#d9b760" stroke="#13221a" stroke-width="2"/>
+                    <text x="160" y="320" text-anchor="middle" font-family="Cinzel,serif" font-size="9" font-weight="900" fill="#13221a">2B</text>
+
+                    <!-- Imperial Crown -->
+                    <g transform="translate(160, 108)">
+                      <path d="M-38 14 L-44 -14 L-20 0 L0 -22 L20 0 L44 -14 L38 14 Z" fill="#d8b55d" stroke="#13221a" stroke-width="2.6" stroke-linejoin="round"/>
+                      <rect x="-39" y="12" width="78" height="9" rx="2" fill="#b89038" stroke="#13221a" stroke-width="2.4"/>
+                      <circle cx="-44" cy="-16" r="4" fill="#f5e3a6" stroke="#13221a" stroke-width="1.8"/>
+                      <circle cx="0" cy="-25" r="5" fill="#f5e3a6" stroke="#13221a" stroke-width="1.8"/>
+                      <circle cx="44" cy="-16" r="4" fill="#f5e3a6" stroke="#13221a" stroke-width="1.8"/>
+                      <circle cx="0" cy="16.5" r="2.5" fill="#15472d"/>
+                      <circle cx="-18" cy="16.5" r="2" fill="#15472d"/>
+                      <circle cx="18" cy="16.5" r="2" fill="#15472d"/>
+                    </g>
+
+                    <!-- Majestic Boar / Hog Ears -->
+                    <path d="M98 156 C76 132, 66 136, 70 162 C73 178, 86 184, 98 182 Z" fill="#21392b" stroke="#0e1b13" stroke-width="2.6"/>
+                    <path d="M92 162 C80 148, 76 150, 79 164 C81 172, 87 174, 93 173 Z" fill="#c9cbb8" stroke="#13221a" stroke-width="1.4"/>
+                    <path d="M222 156 C244 132, 254 136, 250 162 C247 178, 234 184, 222 182 Z" fill="#21392b" stroke="#0e1b13" stroke-width="2.6"/>
+                    <path d="M228 162 C240 148, 244 150, 241 164 C239 172, 233 174, 227 173 Z" fill="#c9cbb8" stroke="#13221a" stroke-width="1.4"/>
+
+                    <!-- Hog Head & Mane Silhouette -->
+                    <path d="M160 124
+                             C198 124, 226 146, 230 182
+                             C233 212, 222 246, 204 264
+                             C190 278, 174 282, 160 282
+                             C146 282, 130 278, 116 264
+                             C98 246, 87 212, 90 182
+                             C94 146, 122 124, 160 124 Z"
+                          fill="#d6dbc8" stroke="#112018" stroke-width="3"/>
+                    <!-- Engraved cheek shading -->
+                    <path d="M92 182 C92 222, 108 256, 136 274 C122 248, 116 218, 116 188 Z" fill="url(#crossHatch)"/>
+                    <path d="M228 182 C228 222, 212 256, 184 274 C198 248, 204 218, 204 188 Z" fill="url(#crossHatch)"/>
+
+                    <!-- Forehead Engraved Crest Lines -->
+                    <path d="M132 146 Q160 136 188 146" fill="none" stroke="#14291e" stroke-width="2.2"/>
+                    <path d="M138 156 Q160 148 182 156" fill="none" stroke="#14291e" stroke-width="1.6"/>
+                    <path d="M160 130 L160 190" stroke="#14291e" stroke-width="1.4" opacity="0.5"/>
+
+                    <!-- Fierce Regal Brow & Eyes -->
+                    <path d="M108 176 L144 184 L138 190 L110 186 Z" fill="#13221a"/>
+                    <path d="M212 176 L176 184 L182 190 L210 186 Z" fill="#13221a"/>
+                    <!-- Eyes -->
+                    <ellipse cx="128" cy="189" rx="9" ry="5.5" fill="#f5f3e6" stroke="#13221a" stroke-width="2"/>
+                    <circle cx="129" cy="189" r="3.4" fill="#13221a"/>
+                    <circle cx="130.5" cy="187.5" r="1.1" fill="#ffffff"/>
+                    <ellipse cx="192" cy="189" rx="9" ry="5.5" fill="#f5f3e6" stroke="#13221a" stroke-width="2"/>
+                    <circle cx="191" cy="189" r="3.4" fill="#13221a"/>
+                    <circle cx="192.5" cy="187.5" r="1.1" fill="#ffffff"/>
+
+                    <!-- Aristocratic Gold Monocle (Right Eye) -->
+                    <circle cx="192" cy="189" r="14.5" fill="rgba(218,190,104,0.16)" stroke="#b38930" stroke-width="2.4"/>
+                    <path d="M206 194 Q218 228 212 266" fill="none" stroke="#b38930" stroke-width="1.5" stroke-dasharray="2.5 2"/>
+
+                    <!-- Sweeping Ivory Tusks -->
+                    <path d="M126 244 C104 242, 86 226, 76 200 C88 214, 102 222, 128 228 Z" fill="#faf7ea" stroke="#13221a" stroke-width="2.6" stroke-linejoin="round"/>
+                    <path d="M194 244 C216 242, 234 226, 244 200 C232 214, 218 222, 192 228 Z" fill="#faf7ea" stroke="#13221a" stroke-width="2.6" stroke-linejoin="round"/>
+                    <!-- Tusk engraving ridges -->
+                    <path d="M98 226 L104 236 M110 230 L114 240 M222 226 L216 236 M210 230 L206 240" stroke="#13221a" stroke-width="1.2" opacity="0.5"/>
+
+                    <!-- Sculpted Snout -->
+                    <ellipse cx="160" cy="230" rx="34" ry="23" fill="#e6e7d6" stroke="#13221a" stroke-width="3"/>
+                    <ellipse cx="160" cy="230" rx="28" ry="18" fill="none" stroke="#13221a" stroke-width="1.2" opacity="0.5"/>
+                    <!-- Nostrils -->
+                    <ellipse cx="147" cy="230" rx="6.5" ry="9" transform="rotate(-12 147 230)" fill="#13221a"/>
+                    <ellipse cx="173" cy="230" rx="6.5" ry="9" transform="rotate(12 173 230)" fill="#13221a"/>
+                    <!-- Chin & Jawline -->
+                    <path d="M138 260 Q160 272 182 260" fill="none" stroke="#13221a" stroke-width="2.4" stroke-linecap="round"/>
+
+                    <!-- Inner Oval Vignette Rim -->
+                    <ellipse cx="160" cy="182" rx="124" ry="154" fill="none" stroke="#13221a" stroke-width="5" opacity="0.22"/>
+                  </g>
+                </svg>
+                <div class="portrait-ribbon">WIFIHOG2000</div>
+              </div>
+            </div>
+
+            <!-- Right Side -->
+            <div class="front-right">
+              <div class="serial-num">WH 2000000000 B</div>
+
+              <div class="treasury-cluster">
+                <div>
+                  <div class="gold-ink-value">$2,000,000,000</div>
+                  <div class="series-tag">Certified Settled • No Refunds</div>
+                </div>
+                <!-- Green Treasury Seal SVG -->
+                <svg class="treasury-seal" viewBox="0 0 140 140" aria-hidden="true">
+                  <defs>
+                    <path id="treasRing" d="M70,70 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/>
+                  </defs>
+                  <!-- Scalloped outer gear ring -->
+                  <circle cx="70" cy="70" r="62" fill="none" stroke="#166b3c" stroke-width="7" stroke-dasharray="5 3.6"/>
+                  <circle cx="70" cy="70" r="55" fill="rgba(22,107,60,0.08)" stroke="#166b3c" stroke-width="2.2"/>
+                  <circle cx="70" cy="70" r="35" fill="none" stroke="#166b3c" stroke-width="1.8"/>
+                  <text font-size="8.2" font-weight="900" fill="#166b3c" letter-spacing="1.7" font-family="Cinzel,serif">
+                    <textPath href="#treasRing" startOffset="3%">★ TREASURY OF WIFIHOG ★ 2 BILLION ★</textPath>
+                  </text>
+                  <!-- Scales + WiFi Icon -->
+                  <line x1="70" y1="45" x2="70" y2="92" stroke="#166b3c" stroke-width="2.5"/>
+                  <line x1="48" y1="58" x2="92" y2="58" stroke="#166b3c" stroke-width="2.5"/>
+                  <path d="M48 58 L41 74 L55 74 Z M92 58 L85 74 L99 74 Z" fill="none" stroke="#166b3c" stroke-width="2"/>
+                  <path d="M58 88 L82 88" stroke="#166b3c" stroke-width="3"/>
+                  <circle cx="70" cy="44" r="3.5" fill="#166b3c"/>
+                </svg>
+              </div>
+
+              <div class="signature-block" style="text-align:right; width:100%;">
+                <span class="sig-script">Chief Engraver</span>
+                <div class="sig-line">Master of the GitHub Mint</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="front-bottom-banner">
+            <div class="amount-words">TWO BILLION DOLLARS</div>
+          </div>
+        </div>
+
+        <!-- Hidden UV Blacklight Security Layer (Front) -->
+        <div class="uv-layer" aria-hidden="true">
+          <div class="uv-thread"><span>WIFIHOG2000 • 2B • AUTHENTIC • WIFIHOG2000 • 2B • AUTHENTIC •</span></div>
+          <div class="uv-halo"></div>
+          <div class="uv-serial-glow">WH 2000000000 B</div>
+          <div class="uv-stamp">
+            <strong>PAID IN FULL</strong>
+            <span>$2,000,000,000 VERIFIED • UV-OK</span>
+          </div>
+        </div>
+
+        <div class="paper-grain"></div>
+        <div class="glare"></div>
+      </section>
+
+      <!-- ==================== BACK OF NOTE ==================== -->
+      <section class="bill-face back" aria-label="Back of Two Billion Dollar WIFIHOG2000 Note">
+        <canvas class="guilloche-canvas" id="backGuilloche" width="1600" height="690"></canvas>
+
+        <div class="micro-border top">THE GRAND VAULT OF WIFIHOG2000 • IN BANDWIDTH WE TRUST • TWO BILLION DOLLARS • GITHUB PAGES EDITION • THE GRAND VAULT OF WIFIHOG2000 • IN BANDWIDTH WE TRUST •</div>
+        <div class="micro-border bottom">ENGRAVED IN PERPETUITY • ZERO DEPENDENCIES • PURE HTML5 • TWO BILLION DOLLARS • WIFIHOG2000 • ENGRAVED IN PERPETUITY • ZERO DEPENDENCIES • PURE HTML5 •</div>
+
+        <div class="corner-num tl"><small>$</small>2B</div>
+        <div class="corner-num tr"><small>$</small>2B</div>
+        <div class="corner-num bl"><small>$</small>2B</div>
+        <div class="corner-num br"><small>$</small>2B</div>
+
+        <div class="back-inner">
+          <div class="back-top">
+            <div class="motto-small">★ SOVEREIGN DIGITAL MONUMENT ★</div>
+            <div class="back-title">THE GRAND RESERVE OF WIFIHOG2000</div>
+          </div>
+
+          <div class="back-center-grid">
+            <div class="back-side-plaque">
+              <div class="big-2b">2B</div>
+              <div class="plaque-caption">SERIES MMXXV<br>GITHUB.IO<br>EDITION</div>
+            </div>
+
+            <!-- Engraved Neoclassical Router Monument SVG -->
+            <div class="monument-frame">
+              <svg viewBox="0 0 640 245" width="100%" height="100%" role="img" aria-label="Engraved Grand WiFi Reserve Monument">
+                <defs>
+                  <pattern id="skyHatch" width="8" height="4" patternUnits="userSpaceOnUse">
+                    <line x1="0" y1="2" x2="8" y2="2" stroke="#17452c" stroke-width="0.7" opacity="0.28"/>
+                  </pattern>
+                </defs>
+                <!-- Sky engraving lines -->
+                <rect x="0" y="0" width="640" height="190" fill="url(#skyHatch)"/>
+                <!-- WiFi Beacon Broadcast Rings above Pediment -->
+                <g fill="none" stroke="#16472c" stroke-linecap="round">
+                  <path d="M260 54 A78 78 0 0 1 380 54" stroke-width="2.2" opacity="0.35"/>
+                  <path d="M278 64 A56 56 0 0 1 362 64" stroke-width="2.4" opacity="0.55"/>
+                  <path d="M296 74 A34 34 0 0 1 344 74" stroke-width="2.6" opacity="0.8"/>
+                  <circle cx="320" cy="81" r="4" fill="#16472c"/>
+                </g>
+
+                <!-- Distant Cypress / Laurel Silhouettes -->
+                <g fill="#1d4d32" opacity="0.32">
+                  <ellipse cx="64" cy="155" rx="34" ry="48"/>
+                  <ellipse cx="105" cy="168" rx="28" ry="34"/>
+                  <ellipse cx="576" cy="155" rx="34" ry="48"/>
+                  <ellipse cx="535" cy="168" rx="28" ry="34"/>
+                </g>
+
+                <!-- Side Signal Obelisks -->
+                <g fill="#e8eedd" stroke="#143d27" stroke-width="2">
+                  <polygon points="108,195 116,98 122,84 128,98 136,195"/>
+                  <polygon points="504,195 512,98 518,84 524,98 532,195"/>
+                  <line x1="122" y1="84" x2="122" y2="195" stroke-width="1" opacity="0.5"/>
+                  <line x1="518" y1="84" x2="518" y2="195" stroke-width="1" opacity="0.5"/>
+                </g>
+
+                <!-- Main Neoclassical Treasury Building -->
+                <g stroke="#133a25" stroke-linejoin="round">
+                  <!-- Roof Pediment -->
+                  <polygon points="154,112 320,66 486,112" fill="#e7eddc" stroke-width="2.8"/>
+                  <polygon points="184,107 320,74 456,107" fill="#d3e0ca" stroke-width="1.6"/>
+                  <text x="320" y="102" text-anchor="middle" font-family="Cinzel,serif" font-size="11" font-weight="900" fill="#133a25" letter-spacing="3">WIFIHOG MM</text>
+
+                  <!-- Entablature / Frieze -->
+                  <rect x="160" y="112" width="320" height="14" fill="#eef3e4" stroke-width="2.2"/>
+                  <line x1="160" y1="119" x2="480" y2="119" stroke-width="1" stroke-dasharray="6 4"/>
+
+                  <!-- Dark Recessed Portico Shadow -->
+                  <rect x="172" y="126" width="296" height="68" fill="#1a422c"/>
+
+                  <!-- Grand Vault Door Center -->
+                  <rect x="296" y="142" width="48" height="52" fill="#0d2618" stroke="#d5b25b" stroke-width="1.8"/>
+                  <circle cx="320" cy="168" r="13" fill="none" stroke="#d5b25b" stroke-width="2"/>
+                  <line x1="320" y1="155" x2="320" y2="181" stroke="#d5b25b" stroke-width="1.5"/>
+                  <line x1="307" y1="168" x2="333" y2="168" stroke="#d5b25b" stroke-width="1.5"/>
+
+                  <!-- 8 Fluted Corinthian Columns -->
+                  <g fill="#edf2e3" stroke="#133a25" stroke-width="2">
+                    <rect x="174" y="126" width="16" height="68"/>
+                    <rect x="208" y="126" width="16" height="68"/>
+                    <rect x="242" y="126" width="16" height="68"/>
+                    <rect x="274" y="126" width="14" height="68"/>
+                    <rect x="352" y="126" width="14" height="68"/>
+                    <rect x="382" y="126" width="16" height="68"/>
+                    <rect x="416" y="126" width="16" height="68"/>
+                    <rect x="450" y="126" width="16" height="68"/>
+                  </g>
+                  <!-- Column Fluting Lines -->
+                  <g stroke="#133a25" stroke-width="0.9" opacity="0.55">
+                    <line x1="182" y1="128" x2="182" y2="192"/>
+                    <line x1="216" y1="128" x2="216" y2="192"/>
+                    <line x1="250" y1="128" x2="250" y2="192"/>
+                    <line x1="281" y1="128" x2="281" y2="192"/>
+                    <line x1="359" y1="128" x2="359" y2="192"/>
+                    <line x1="390" y1="128" x2="390" y2="192"/>
+                    <line x1="424" y1="128" x2="424" y2="192"/>
+                    <line x1="458" y1="128" x2="458" y2="192"/>
+                  </g>
+
+                  <!-- Marble Steps -->
+                  <rect x="148" y="194" width="344" height="8" fill="#e8eedd" stroke-width="2"/>
+                  <rect x="132" y="202" width="376" height="9" fill="#dce5d1" stroke-width="2"/>
+                  <rect x="112" y="211" width="416" height="10" fill="#cedbc4" stroke-width="2"/>
+                </g>
+
+                <!-- Ground Engraving Hatching -->
+                <rect x="0" y="221" width="640" height="24" fill="#174029" opacity="0.16"/>
+              </svg>
+              <div class="monument-caption">THE WIFIHOG RESERVE VAULT</div>
+            </div>
+
+            <div class="back-side-plaque">
+              <div class="big-2b">2B</div>
+              <div class="plaque-caption">GRADE PR-70<br>GEM UNC<br>NO REFUNDS</div>
+            </div>
+          </div>
+
+          <div class="back-bottom">
+            <div class="in-god-motto">IN BANDWIDTH WE TRUST</div>
+            <div class="back-amount">TWO BILLION DOLLARS</div>
+          </div>
+        </div>
+
+        <!-- Hidden UV Blacklight Security Layer (Back) -->
+        <div class="uv-layer" aria-hidden="true">
+          <div class="uv-back-secret">
+            <div class="uv-back-badge">
+              <strong>WIFIHOG2000 ★ $2,000,000,000</strong>
+              <span>ULTRAVIOLET FLUORESCENT CERTIFICATE • AUTHENTIC</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="paper-grain"></div>
+        <div class="glare"></div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<!-- Interactive Inspection Dock -->
+<nav class="controls" aria-label="Banknote Inspector Controls">
+  <button class="ctrl-btn" id="btnFlip" type="button">↻ Flip Note</button>
+  <button class="ctrl-btn" id="btnUV" type="button">✦ UV Blacklight</button>
+  <button class="ctrl-btn" id="btnRain" type="button">$ Make It Rain</button>
+  <button class="ctrl-btn" id="btnSound" type="button">♪ Sound: On</button>
+  <a class="ctrl-btn gold-cta" href="https://github.com/wifihog2000" target="_blank" rel="noopener">↗ WIFIHOG2000 GitHub</a>
+</nav>
+
+<!-- Provenance Cards -->
+<section class="vault-grid" aria-label="Commission Provenance">
+  <div class="vault-card">
+    <span class="k">Settled Balance</span>
+    <span class="v mono" id="liveBalance">$0</span>
+    <span class="sub">Cleared wire from WIFIHOG2000. Zero chargebacks permitted.</span>
+  </div>
+  <div class="vault-card">
+    <span class="k">Serial Registry</span>
+    <span class="v mono">WH 2000000000 B</span>
+    <span class="sub">Single-file HTML5 intaglio edition. Zero external runtime scripts.</span>
+  </div>
+  <div class="vault-card">
+    <span class="k">Security Features</span>
+    <span class="v">OVI Foil &amp; UV Thread</span>
+    <span class="sub">Mathematical guilloché lace, 3D woven strip, hidden UV ink.</span>
+  </div>
+  <div class="vault-card">
+    <span class="k">Patron Tribute</span>
+    <span class="v">WIFIHOG2000</span>
+    <span class="sub">Financier of the greatest GitHub Page ever minted.</span>
+  </div>
+</section>
+
+<!-- Interactive Authenticity Checklist -->
+<section class="auth-bar" aria-label="Security Inspection Checklist">
+  <div class="auth-checks">
+    <span class="chk" id="chkTilt"><span class="box">✓</span> Tilt OVI Ink</span>
+    <span class="chk" id="chkFlip"><span class="box">✓</span> Inspect Reverse</span>
+    <span class="chk" id="chkUV"><span class="box">✓</span> UV Blacklight</span>
+    <span class="chk" id="chkRain"><span class="box">✓</span> Wealth Cascade</span>
+  </div>
+  <div class="auth-status" id="authStatus">INSPECTION: 0 / 4 VERIFIED</div>
+</section>
+
+<footer>
+  COMMEMORATIVE DIGITAL ARTWORK BUILT FOR WIFIHOG2000 • NOT REAL CURRENCY OR LEGAL TENDER<br>
+  SINGLE-FILE GITHUB PAGES EDITION • SERIES 2025
+</footer>
+
+<script>
+(() => {
+  /* =========================================================
+     1. PROCEDURAL GUILLOCHÉ & SECURITY FIBER ENGINE
+     Generates authentic mathematical spirograph borders,
+     corner lathe rosettes, wave mesh, and cotton fibers.
+  ========================================================= */
+  function drawGuillocheNote(canvasId, isBack) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const primary = isBack ? '#15442b' : '#132d1f';
+    const secondary = isBack ? '#205e3c' : '#26593c';
+    const accent = '#8f7232';
+
+    // 1. Background undulating security wave mesh (rainbow printing effect)
+    ctx.save();
+    ctx.lineWidth = 0.75;
+    for (let y = 26; y < H - 26; y += 6.5) {
+      ctx.beginPath();
+      const hueMix = y / H;
+      ctx.strokeStyle = hueMix > 0.32 && hueMix < 0.68
+        ? 'rgba(145, 114, 52, 0.14)'
+        : 'rgba(24, 72, 46, 0.14)';
+      for (let x = 24; x <= W - 24; x += 10) {
+        const dy = Math.sin(x * 0.015 + y * 0.03) * 5.5 + Math.cos(x * 0.035 - y * 0.02) * 2.4;
+        if (x === 24) ctx.moveTo(x, y + dy);
+        else ctx.lineTo(x, y + dy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Intricate outer engraved border frames
+    ctx.save();
+    ctx.strokeStyle = primary;
+    ctx.lineWidth = 3.2;
+    ctx.strokeRect(20, 20, W - 40, H - 40);
+    ctx.lineWidth = 1.4;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.lineWidth = 2.4;
+    ctx.strokeRect(52, 52, W - 104, H - 104);
+    ctx.restore();
+
+    // 3. Mathematical Guilloché ribbon along all four borders
+    function drawRibbonHorizontal(yPos, xStart, xEnd, amp, freq) {
+      ctx.save();
+      ctx.lineWidth = 0.85;
+      for (let phase = 0; phase < 5; phase++) {
+        ctx.beginPath();
+        ctx.strokeStyle = phase % 2 === 0 ? 'rgba(18, 49, 32, 0.58)' : 'rgba(34, 88, 56, 0.42)';
+        const p = (phase / 5) * Math.PI * 2;
+        for (let x = xStart; x <= xEnd; x += 2) {
+          const y = yPos + Math.sin(x * freq + p) * amp + Math.sin(x * freq * 3 - p) * (amp * 0.25);
+          if (x === xStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawRibbonVertical(xPos, yStart, yEnd, amp, freq) {
+      ctx.save();
+      ctx.lineWidth = 0.85;
+      for (let phase = 0; phase < 5; phase++) {
+        ctx.beginPath();
+        ctx.strokeStyle = phase % 2 === 0 ? 'rgba(18, 49, 32, 0.58)' : 'rgba(34, 88, 56, 0.42)';
+        const p = (phase / 5) * Math.PI * 2;
+        for (let y = yStart; y <= yEnd; y += 2) {
+          const x = xPos + Math.sin(y * freq + p) * amp + Math.sin(y * freq * 3 - p) * (amp * 0.25);
+          if (y === yStart) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawRibbonHorizontal(40, 140, W - 140, 8.5, 0.085);
+    drawRibbonHorizontal(H - 40, 140, W - 140, 8.5, 0.085);
+    drawRibbonVertical(40, 120, H - 120, 8.5, 0.085);
+    drawRibbonVertical(W - 40, 120, H - 120, 8.5, 0.085);
+
+    // 4. Hypotrochoid Spirograph Rosettes in all 4 corners + center watermark lace
+    function drawRosette(cx, cy, R, r, d, loops, color, alpha, lineW) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = lineW;
+      ctx.beginPath();
+      const steps = 1100;
+      const maxT = Math.PI * 2 * loops;
+      for (let i = 0; i <= steps; i++) {
+        const t = (i / steps) * maxT;
+        const x = cx + (R - r) * Math.cos(t) + d * Math.cos(((R - r) / r) * t);
+        const y = cy + (R - r) * Math.sin(t) - d * Math.sin(((R - r) / r) * t);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4 Corner Ornamental Lathe Rosettes
+    const corners = [
+      [108, 86], [W - 108, 86],
+      [108, H - 86], [W - 108, H - 86]
+    ];
+    corners.forEach(([cx, cy]) => {
+      drawRosette(cx, cy, 56, 16, 22, 4, primary, 0.42, 0.9);
+      drawRosette(cx, cy, 42, 12, 16, 3, secondary, 0.32, 0.8);
+    });
+
+    // Grand Center Lathe Lace behind Portrait / Monument
+    drawRosette(W / 2, H / 2, 235, 65, 58, 13, secondary, 0.16, 0.85);
+    drawRosette(W / 2, H / 2, 180, 48, 36, 8, accent, 0.14, 0.75);
+
+    // 5. Embedded Red & Blue Cotton Security Fibers (Deterministic PRNG)
+    let seed = isBack ? 987654 : 123456;
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      return seed / 4294967296;
+    };
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 240; i++) {
+      const fx = 30 + rand() * (W - 60);
+      const fy = 30 + rand() * (H - 60);
+      const len = 5 + rand() * 11;
+      const ang = rand() * Math.PI * 2;
+      const curve = (rand() - 0.5) * 6;
+      ctx.strokeStyle = i % 2 === 0
+        ? 'rgba(182, 32, 48, 0.42)'
+        : 'rgba(26, 78, 178, 0.42)';
+      ctx.lineWidth = 0.75 + rand() * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy);
+      ctx.quadraticCurveTo(
+        fx + Math.cos(ang) * len * 0.5 + curve,
+        fy + Math.sin(ang) * len * 0.5 - curve,
+        fx + Math.cos(ang) * len,
+        fy + Math.sin(ang) * len
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  drawGuillocheNote('frontGuilloche', false);
+  drawGuillocheNote('backGuilloche', true);
+
+  /* =========================================================
+     2. WEB AUDIO SYNTHESIZER (Zero External Files)
+     Crisp paper snap on flip, vault tone on UV, chime on rain.
+  ========================================================= */
+  let soundEnabled = true;
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playSnap() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const bufferSize = ctx.sampleRate * 0.09;
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1600, now);
+    filter.Q.setValueAtTime(1.4, now);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    noise.connect(filter).connect(gain).connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playChime(freqStart = 520, freqEnd = 880) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freqStart, now);
+    osc.frequency.exponentialRampToValueAtTime(freqEnd, now + 0.18);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.35);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.36);
+  }
+
+  /* =========================================================
+     3. 3D TILT, OVI INK SHIFT & UV CURSOR TRACKING
+  ========================================================= */
+  const stage = document.getElementById('stage');
+  const root = document.documentElement;
+  const flipper = document.getElementById('billFlipper');
+  let isFlipped = false;
+
+  const verified = { tilt: false, flip: false, uv: false, rain: false };
+
+  function markVerified(key, elId) {
+    if (verified[key]) return;
+    verified[key] = true;
+    document.getElementById(elId).classList.add('done');
+    const count = Object.values(verified).filter(Boolean).length;
+    const status = document.getElementById('authStatus');
+    if (count === 4) {
+      status.textContent = '★ AUTHENTICATED: $2,000,000,000 GENUINE ★';
+      status.classList.add('verified');
+      playChime(660, 1320);
+    } else {
+      status.textContent = `INSPECTION: ${count} / 4 VERIFIED`;
+    }
+  }
+
+  function handlePointer(clientX, clientY) {
+    const rect = stage.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+
+    const rx = (0.5 - ny) * 14;
+    const ry = (nx - 0.5) * 18;
+
+    root.style.setProperty('--tilt-x', rx.toFixed(2) + 'deg');
+    root.style.setProperty('--tilt-y', ry.toFixed(2) + 'deg');
+    root.style.setProperty('--mx', (nx * 100).toFixed(2) + '%');
+    root.style.setProperty('--my', (ny * 100).toFixed(2) + '%');
+    // Mirrored X for back face so UV beam & glare follow cursor accurately when flipped
+    root.style.setProperty('--bmx', ((1 - nx) * 100).toFixed(2) + '%');
+    root.style.setProperty('--bmy', (ny * 100).toFixed(2) + '%');
+    root.style.setProperty('--shift', ((nx - 0.5) * 2).toFixed(3));
+
+    if (Math.abs(nx - 0.5) > 0.18) {
+      markVerified('tilt', 'chkTilt');
+    }
+  }
+
+  stage.addEventListener('pointermove', (e) => {
+    handlePointer(e.clientX, e.clientY);
+  });
+
+  stage.addEventListener('pointerleave', () => {
+    root.style.setProperty('--tilt-x', '0deg');
+    root.style.setProperty('--tilt-y', '0deg');
+    root.style.setProperty('--shift', '0');
+  });
+
+  /* =========================================================
+     4. CONTROLS: FLIP, UV BLACKLIGHT, SOUND, MAKE IT RAIN
+  ========================================================= */
+  const btnFlip = document.getElementById('btnFlip');
+  const btnUV = document.getElementById('btnUV');
+  const btnRain = document.getElementById('btnRain');
+  const btnSound = document.getElementById('btnSound');
+
+  function toggleFlip() {
+    isFlipped = !isFlipped;
+    flipper.classList.toggle('flipped', isFlipped);
+    playSnap();
+    markVerified('flip', 'chkFlip');
+  }
+
+  btnFlip.addEventListener('click', toggleFlip);
+  stage.addEventListener('dblclick', toggleFlip);
+
+  btnUV.addEventListener('click', () => {
+    const active = document.body.classList.toggle('uv-mode');
+    btnUV.classList.toggle('active', active);
+    playChime(active ? 320 : 620, active ? 740 : 360);
+    if (active) markVerified('uv', 'chkUV');
+  });
+
+  btnSound.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    btnSound.textContent = soundEnabled ? '♪ Sound: On' : '♪ Sound: Off';
+    if (soundEnabled) playChime(520, 780);
+  });
+
+  /* =========================================================
+     5. MAKE IT RAIN — 3D FLUTTERING BANKNOTE PARTICLES
+  ========================================================= */
+  const rainCanvas = document.getElementById('rainCanvas');
+  const rctx = rainCanvas.getContext('2d');
+  let bills = [];
+  let rainRunning = false;
+
+  function resizeRain() {
+    rainCanvas.width = window.innerWidth;
+    rainCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeRain);
+  resizeRain();
+
+  function spawnBills(count = 48) {
+    for (let i = 0; i < count; i++) {
+      bills.push({
+        x: Math.random() * rainCanvas.width,
+        y: -40 - Math.random() * 340,
+        vx: (Math.random() - 0.5) * 2.2,
+        vy: 2.2 + Math.random() * 3.1,
+        w: 62 + Math.random() * 26,
+        h: 27 + Math.random() * 11,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.08,
+        flip: Math.random() * Math.PI * 2,
+        vflip: 0.05 + Math.random() * 0.09,
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    }
+    if (!rainRunning) {
+      rainRunning = true;
+      requestAnimationFrame(stepRain);
+    }
+  }
+
+  function stepRain() {
+    rctx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+    for (let i = bills.length - 1; i >= 0; i--) {
+      const b = bills[i];
+      b.swayPhase += 0.04;
+      b.x += b.vx + Math.sin(b.swayPhase) * 1.1;
+      b.y += b.vy;
+      b.rot += b.vrot;
+      b.flip += b.vflip;
+
+      if (b.y > rainCanvas.height + 80) {
+        bills.splice(i, 1);
+        continue;
+      }
+
+      const scaleY = Math.cos(b.flip);
+      rctx.save();
+      rctx.translate(b.x, b.y);
+      rctx.rotate(b.rot);
+      rctx.scale(1, Math.abs(scaleY) < 0.08 ? 0.08 : scaleY);
+
+      // Mini engraved $2B bill
+      rctx.fillStyle = scaleY >= 0 ? '#dbe7ce' : '#cddcc2';
+      rctx.strokeStyle = '#18422b';
+      rctx.lineWidth = 2;
+      rctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h);
+      rctx.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h);
+
+      rctx.strokeStyle = '#2d6b47';
+      rctx.lineWidth = 1;
+      rctx.strokeRect(-b.w / 2 + 4, -b.h / 2 + 4, b.w - 8, b.h - 8);
+
+      rctx.fillStyle = '#143824';
+      rctx.beginPath();
+      rctx.arc(0, 0, b.h * 0.28, 0, Math.PI * 2);
+      rctx.fill();
+
+      rctx.fillStyle = '#e8d48b';
+      rctx.font = `bold ${Math.round(b.h * 0.34)}px Georgia, serif`;
+      rctx.textAlign = 'center';
+      rctx.textBaseline = 'middle';
+      rctx.fillText('2B', 0, 1);
+
+      rctx.restore();
+    }
+
+    if (bills.length > 0) {
+      requestAnimationFrame(stepRain);
+    } else {
+      rainRunning = false;
+    }
+  }
+
+  btnRain.addEventListener('click', () => {
+    spawnBills(56);
+    playChime(440, 990);
+    markVerified('rain', 'chkRain');
+  });
+
+  /* =========================================================
+     6. LIVE $2,000,000,000 SETTLEMENT COUNTER
+  ========================================================= */
+  const balanceEl = document.getElementById('liveBalance');
+  const targetVal = 2000000000;
+  const startTime = performance.now();
+  const dur = 2600;
+
+  function animateBalance(now) {
+    const t = Math.min(1, (now - startTime) / dur);
+    const eased = 1 - Math.pow(1 - t, 4);
+    balanceEl.textContent = '$' + Math.floor(targetVal * eased).toLocaleString('en-US');
+    if (t < 1) requestAnimationFrame(animateBalance);
+  }
+  requestAnimationFrame(animateBalance);
+})();
+</script>
+</body>
+</html>
